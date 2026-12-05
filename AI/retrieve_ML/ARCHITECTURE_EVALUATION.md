@@ -1,69 +1,54 @@
-# A/B/C retrieval architecture evaluation
+# A/B/C 검색 구조 비교 평가
 
-This experiment evaluates retrieval, not the final generated comfort response.
-It leaves production indexes, ranking weights and existing experiments unchanged.
+같은 고민을 입력했을 때 세 가지 검색 방식이 적절한 명언을 얼마나 잘 찾아 상위에 배치하는지 평가한다. 비교에는 기존 서비스의 인덱스와 랭킹 가중치를 그대로 사용한다. 최종 위로 문장의 생성 품질은 별도 실험에서 다룬다.
 
-## Frozen comparison
+## 비교 방식과 고정 조건
 
-- A: raw worry query embedding against raw quote document embedding, cosine ranking.
-- B: A's cosine plus the existing metadata label bonuses, over all 262 quotes.
-- C: production top-50 Worry safe-link union and production reranking.
-- All arms use the same EmbeddingGemma Android Q4 model and 262-quote catalog.
-- The 100 cached queries are from distinct personas. The C search excludes all
-  worries with the same persona and any exactly identical worry text.
-- Query labels and summaries are frozen, not regenerated. Raw quote embeddings
-  are newly generated. A two-query probe must match the cached model vectors with
-  cosine above 0.999 before the caches can be combined.
-- The 100 C top-10 lists were verified to match the previous frozen production
-  candidate results exactly.
+| 방식 | 후보를 찾고 순위를 매기는 방법 |
+| --- | --- |
+| A · 원문 직접 검색 | 고민 원문을 질의 벡터로, 명언 원문을 문서 벡터로 변환하고 코사인 유사도순으로 정렬한다. |
+| B · 라벨 점수 추가 | 명언 262개 전체에 대해 A의 유사도에 기존 메타데이터 라벨 일치 점수를 더한다. |
+| C · 유사 고민을 거치는 검색 | 입력과 가장 유사한 고민 50개를 찾는다. 각 고민에 대해 사전에 적합하다고 승인한 명언을 모아 중복을 제거하고, 서비스의 재정렬 점수식으로 순위를 매긴다. |
 
-This is a controlled comparison of current architectures, not an exact replay of
-the historical BGE-M3 rich-text retrieval system. C-B also changes votes and case
-scores, so it does not isolate the Worry layer as a single causal factor.
+세 방식 모두 EmbeddingGemma Android Q4 모델과 동일한 명언 262개를 사용한다. 저장된 질의 100개는 각각 다른 페르소나에서 가져왔다. C에서는 질의와 페르소나가 같거나 원문이 완전히 일치하는 고민을 검색 대상에서 제외한다.
 
-## Full-catalog relevance evaluation
+질의 라벨과 요약은 저장된 값을 재사용하고, 명언 원문의 임베딩은 새로 생성한다. 두 질의로 새 벡터와 기존 캐시 벡터를 대조해 각각 코사인 유사도가 0.999를 넘어야 캐시를 합친다. C에서 얻은 질의별 상위 10개 목록은 100개 모두 이전에 저장한 서비스 검색 결과와 순서까지 일치했다.
 
-The `full13` scope takes the first query in each of the 13 situation strata of the
-frozen 100-query sample, without using new relevance results for selection.
-All 262 quotes are assessed for every selected query: 3,406 relevance judgments.
-The quote catalog is separately classified as metaphorical, abstract or literal.
+비교 대상은 현재의 세 검색 구조다. 과거 BGE-M3 시스템은 여러 정보를 결합한 텍스트를 사용했으므로 이 실험과 조건이 다르다. B에서 C로 바꾸면 후보 집합뿐 아니라 명언을 지지하는 고민 수와 상황 설명 유사도 점수도 함께 달라진다. 따라서 C−B 차이만으로 유사 고민 검색 단계의 단독 효과를 추정하기는 어렵다.
 
-Gemma4 31B evaluates raw worry and quote text only. It never receives method names,
-rankings, retrieval scores, metadata labels, or existing safe-link approvals.
-Catalog order is deterministically shuffled. Batches contain at most 32 quotes.
-Output arrays map positionally to the saved input order, and their length, type
-and grade bounds are validated. All prompts, inputs and raw responses are saved.
-Settings: temperature 0, seed 3407, context 8192, maximum output 1024, thinking off.
+## 명언 전체를 대상으로 한 적합성 평가
 
-Grades: 0 unrelated/inappropriate, 1 generic or weak help, 2 appropriate,
-3 strongly appropriate. Grades >= 2 are relevant. Metaphor classification is a
-property of the quote, and is intersected with relevance for each query.
+`full13`에서는 고정된 질의 100개를 13개 상황 유형으로 나누고 각 유형의 첫 번째 질의를 선택했다. 표본은 새 적합성 판정을 받기 전에 정했다. 선택한 고민마다 명언 262개를 모두 평가해 총 3,406개의 적합성 판정을 얻었다. 별도로 각 명언의 표현 방식을 비유적·추상적·문자적으로 분류했다.
 
-A first verbose pilot is preserved in `pilot_verbose`; it is not combined with
-the compact-output main evaluation in `full13`.
+평가 모델인 Gemma4 31B에는 고민 원문과 명언 원문만 제공했다. 검색 방식, 순위, 검색 점수, 메타데이터 라벨, 기존 승인 여부는 가렸다. 명언 순서는 재현 가능하게 섞고 한 배치에 최대 32개를 담았다. 출력 배열의 각 위치를 저장된 입력 순서에 대응시키고 배열 길이, 자료형, 등급 범위를 검증했다. 실험 실행 시 프롬프트, 입력, 모델 응답 원문을 저장한다.
 
-## Metrics
+| 등급 | 해당 고민에 대한 명언의 적합성 |
+| ---: | --- |
+| 0 | 관련이 없거나 부적절하다. |
+| 1 | 내용이 일반적이거나 도움의 정도가 낮다. |
+| 2 | 적절하다. |
+| 3 | 매우 적절하다. |
 
-- NDCG@5 uses gain `2**grade - 1`. The ideal ranking is calculated from the entire
-  judged catalog for that query, not merely the retrieved items.
-- Recall@10 is the number of relevant top-10 quotes divided by all relevant
-  quotes in the catalog.
-- Metaphorical Recall@10 uses the relevant metaphorical subset as denominator.
-  A separate metaphorical-or-abstract Recall@10 covers the broader definition.
-- Queries with zero relevant items for a metric are excluded from that metric's
-  mean and the valid query count is reported. They are not counted as zero recall.
-- Diversity at 5 and 10 is reported on all 100 queries as catalog coverage,
-  maximum per-quote query exposure, exposure entropy, mean within-list case-vector
-  cosine distance, and the mean number of distinct situation labels.
-- B-A, C-B and C-A differences use query-paired bootstrap intervals (10,000 draws)
-  and exploratory two-sided sign-flip p-values (20,000 draws). No multiple-testing
-  correction is applied to exploratory contrasts; the three primary C-B tests
-  (NDCG, Recall, metaphorical Recall) additionally receive Holm correction.
-  Positive point estimates alone do not prove improvement.
+2점 이상을 해당 고민에 적합한 명언으로 집계한다. 비유 표현 여부는 명언 자체의 속성이고, 적합성은 고민마다 달라진다. 비유 명언 검색을 평가할 때는 두 조건을 모두 충족하는 명언을 사용한다.
 
-## Run and resume
+모델 설정은 temperature 0, 시드 3407, 컨텍스트 길이 8192, 최대 출력 1024토큰이며 thinking은 껐다. 긴 응답 형식을 시험한 초기 파일럿은 `pilot_verbose`에 따로 보관한다. `full13`의 본 평가 집계에는 간결한 출력 형식으로 얻은 판정만 사용한다.
 
-Run from the repository root with the local Ollama server available:
+## 평가 지표
+
+| 지표 | 계산과 해석 |
+| --- | --- |
+| NDCG@5 | 상위 5개에서 높은 등급의 명언이 앞에 놓였는지 측정한다. 등급별 이득은 `2**grade - 1`이다. 기준이 되는 이상적 순위는 해당 질의에 대해 판정한 명언 전체로 계산한다. |
+| Recall@10 | 상위 10개에서 찾은 적합한 명언 수를 전체 목록의 적합한 명언 수로 나눈다. |
+| 비유 명언 Recall@10 | 해당 고민에 적합한 비유 명언 중 상위 10개에서 찾은 비율이다. 비유 또는 추상 표현을 포함하는 더 넓은 범위의 Recall@10도 별도로 계산한다. |
+| 추천 다양성 | 질의 100개의 상위 5개·10개 목록 각각에서 전체 명언 중 추천에 등장한 비율, 한 명언이 노출된 질의 비율의 최댓값, 노출 엔트로피, 목록 내 상황 설명 벡터 간 평균 코사인 거리, 목록당 서로 다른 상황 라벨 수의 평균을 보고한다. |
+
+어떤 지표에서 적합한 명언이 하나도 없는 질의는 그 지표의 평균에서 제외하고 유효 질의 수를 함께 보고한다. 이런 질의에 재현율 0을 부여하면 평균의 의미가 달라진다.
+
+B−A, C−B, C−A 차이는 같은 질의의 결과끼리 짝지어 계산한다. 부트스트랩 10,000회로 구간을 구하고, 탐색적 양측 부호 반전 검정 20,000회로 p값을 계산한다. 탐색적 비교에는 다중 검정 보정을 적용하지 않는다. 주요 C−B 검정 세 개(NDCG, Recall, 비유 명언 Recall)에는 Holm 보정 결과도 제시한다. 점추정치가 양수여도 개선 여부를 해석할 때는 불확실성을 함께 살펴야 한다.
+
+## 실행과 재개
+
+실험 입력과 로컬 Ollama 서버를 준비한 뒤 저장소 루트에서 실행한다.
 
 ```powershell
 python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py prepare
@@ -71,48 +56,25 @@ python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py judge --scope f
 python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py report --scope full13
 ```
 
-The Judge command skips successfully completed calls and checks stored model
-identity and configuration. `--max-calls 1` is useful for a timing pilot. Without
-`--execute`, it only prepares evaluation jobs. `render` updates the progress HTML
-without publishing incomplete quality metrics. Errors preserve the raw response
-and stop execution; missing judgments are never treated as negative labels.
+`judge`는 저장된 모델 식별 정보와 설정을 확인하고 이미 성공한 호출을 건너뛴다. `--max-calls 1`로 호출 한 번의 소요 시간을 측정할 수 있다. `--execute`를 생략하면 평가 작업만 준비한다. `render`는 진행 상황을 보여주는 HTML을 갱신하며, 품질 지표는 평가 완료 후 게시한다. 오류가 발생하면 응답 원문을 보존하고 실행을 멈춘다. 누락된 판정은 부적합 판정으로 집계하지 않는다.
 
-Output directory: `AI/retrieve_ML/results/architecture_abc_20261025/`.
-HTML report: `AI/docs/retrieval_architecture_abc_report.html`.
-`full13/human_review_blind.csv` contains shuffled top-10 unions without method
-names or Judge grades. It is a review aid, not evidence of completed human review
-and not enough by itself to establish human full-catalog recall.
+- 실행 결과 디렉터리 — `AI/retrieve_ML/results/architecture_abc_20261025/`
+- 13개 질의 보고서 — [AI/docs/retrieval_architecture_abc_report.html](../docs/retrieval_architecture_abc_report.html)
+- 사람 검토용 파일 — `full13/human_review_blind.csv`에는 세 방식의 상위 10개 결과를 합친 뒤 순서를 섞어 담는다. 방식 이름과 모델 등급은 가린다. 이 파일은 검토 입력을 제공한다. 사람 검토 완료 여부를 확인하거나 사람 판정 기준의 전체 목록 재현율을 계산하려면 별도의 판정 결과가 필요하다.
 
-## Interpretation boundaries
+## 결과 해석 범위
 
-The queries are synthetic and were selected from an index with approved links.
-Only one query per situation is fully evaluated, limiting statistical power and
-within-situation coverage. The Judge belongs to the same model family used in
-earlier data construction, so independent human calibration remains necessary.
-The full-catalog denominators are LLM judgments, not a human gold standard.
-This experiment measures neither actual user satisfaction nor production latency.
+질의는 승인된 고민–명언 연결이 있는 인덱스에서 선택한 합성 고민이다. `full13`은 상황 유형마다 질의 하나만 전수 평가하므로 통계적 검정력과 같은 상황 안의 다양한 사례를 포괄하는 데 한계가 있다. 평가 모델은 앞선 데이터 구축에 사용한 모델과 같은 계열이다. 재현율의 분모도 모델의 적합성 판정으로 정했으므로 독립적인 사람 평가와 대조해 보정할 필요가 있다. 실제 사용자 만족도와 서비스 응답 지연은 이 실험의 측정 범위 밖이다.
 
-## Same-100-query extension
+## 동일한 질의 100개로 확장한 평가
 
-`full100` uses the exact 100 query IDs and order from `rankings.json`. All three
-requested measures (Recall@10, NDCG@5, unique recommended quote counts at 5 and 10)
-therefore refer to the same query set. There are 26,200 query-quote relevance pairs.
+`full100`은 `rankings.json`에 저장된 질의 100개의 ID와 순서를 그대로 사용한다. 따라서 Recall@10, NDCG@5, 상위 5개·10개에 등장한 고유 명언 수를 모두 같은 질의 집합에서 비교할 수 있다. 평가 대상은 고민–명언 쌍 26,200개다.
 
-The 126 completed `full13` calls (117 relevance batches and 9 metaphor batches)
-are reused only after comparing the rubric, model identity, input hashes, batch
-size and each batch's full input contents/order. Their source hashes are stored
-in `full100/reused_calls.json`. The remaining 87 queries require 783 new calls
-and 22,794 relevance judgments. Additional catalog order uses shuffle seed
-1003407; inference seed stays 3407. These choices are fixed before looking at
-the additional judgments. Previously judged queries are not rebatched.
+`full13`에서 완료한 호출 126회(적합성 117개 배치, 비유 분류 9개 배치)는 평가 기준, 모델 식별 정보, 입력 해시, 배치 크기, 배치별 전체 입력 내용과 순서가 일치하는지 확인한 뒤 재사용한다. 원본 해시는 `full100/reused_calls.json`에 기록한다. 나머지 질의 87개에는 새 호출 783회와 적합성 판정 22,794개가 필요하다. 추가 목록의 셔플 시드는 1003407, 추론 시드는 기존과 같은 3407로 고정했다. 이 조건은 추가 판정 결과를 보기 전에 정했으며, 기존 질의의 배치 구성도 유지했다.
 
 ```powershell
 python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py judge --scope full100 --execute
 python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py report --scope full100
 ```
 
-The separate report `AI/docs/retrieval_architecture_abc_100_report.html` is
-refreshed every 10 completed calls; while incomplete, the browser reloads it
-every 30 seconds. The original 13-query report is preserved. No partial quality
-averages are published while the full-catalog run is incomplete. Existing human
-annotations are not overwritten when the report is refreshed.
+100개 질의 보고서는 호출 10회가 완료될 때마다 갱신되며, 실행 중에는 브라우저가 30초마다 새로고침한다. 전체 평가가 끝난 뒤 품질 지표의 평균을 게시한다. 원래의 13개 질의 보고서는 따로 보관하며 보고서를 갱신해도 기존 사람 주석은 보존된다. [AI/docs/retrieval_architecture_abc_100_report.html](../docs/retrieval_architecture_abc_100_report.html)
