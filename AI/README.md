@@ -9,6 +9,17 @@
 | 학습 리랭커가 최종 위로까지 개선할까? | 순서를 바꿔 평가한 비교쌍 1,000개에서 판정 불일치·모순을 걸러 483쌍을 구성하고 페르소나 단위로 교차검증했습니다. 휴리스틱·교차 특성 선형·LambdaMART의 후보로 만든 응답 90개를 사람이 검토한 결과, 학습 모델로 교체할 근거가 충분하지 않아 휴리스틱을 유지했습니다. | [선형 모델](retrieve_ML/train_label_cross.py) · [RankNet](retrieve_ML/train_ranknet.py) · [LambdaMART](retrieve_ML/train_lambdamart.py) · [응답 비교](generate_final_answer/run_comparison.py) · [사람 평가 분석](generate_final_answer/analyze_human_review.py) |
 | 기기에서 같은 후보를 어떻게 읽을까? | 임베딩 인덱스를 ID 목록과 Float32 벡터로 내보냅니다. 매니페스트에는 차원·프롬프트·모델 해시가 기록됩니다. | [인덱스 생성](retrieve_emb/build_embeddinggemma_index.py) · [Android 번들 변환](retrieve_emb/export_android_index.py) |
 
+## E2B 라벨 증류 결과
+
+Gemma 4 26B가 합성 고민 208개에 붙인 라벨로 Gemma 4 E2B를 LoRA 학습했습니다. 13개 상황 유형에서 학습에 등장하지 않은 페르소나의 고민을 4개씩 뽑아, 같은 52개 고민에서 E2B의 주 상황·주 감정 라벨이 교사와 얼마나 자주 일치하는지 비교했습니다.
+
+| 교사 라벨과의 일치율 | 학습 전 E2B | 학습 후 E2B | 변화 | 변화의 95% 부트스트랩 구간 |
+| --- | ---: | ---: | ---: | ---: |
+| 주 상황 | 29/52 (55.8%) | 44/52 (84.6%) | +28.8%p | +15.4 ~ +42.3%p |
+| 주 감정 | 33/52 (63.5%) | 38/52 (73.1%) | +9.6%p | −1.9 ~ +21.2%p |
+
+주 상황은 교사와 일치한 고민이 15개 늘었습니다. 주 감정도 5개 늘었지만, 변화의 95% 구간에 0이 포함돼 이 표본만으로는 개선 여부를 확정하기 어렵습니다.
+
 ## 최종 선택 경로
 
 - **입력 분석.** Python의 `FinalWorryQuotePipeline.recommend`는 원문에서 요약·라벨을 얻습니다. `search_labeled`는 원문으로 유사 고민을 찾고, 요약으로 명언의 적용 상황과 유사도를 계산합니다. [파이프라인](retrieve/final_pipeline.py)
