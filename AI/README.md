@@ -1,0 +1,26 @@
+# 고민 분석과 명언 추천 실험
+
+## 실험에서 구현까지
+
+| 질문 | 비교와 판단 | 실험 코드와 기록 |
+| --- | --- | --- |
+| 고민 데이터를 어떻게 만들고 라벨을 붙일까? | 페르소나와 상황을 조합해 고민을 생성하고, 상황 맥락과 사건 단서를 바꾸며 입력 품질을 검토했습니다. 이해·개입 라벨 스키마와 LoRA 학습 설정을 분리했습니다. | [데이터 생성](data_pipeline/worry_generation/) · [맥락 조합 실험](experiments/context_generation_ablation_v1.md) · [라벨 스키마](experiments/schema_v2.md) · [학습 설정](finetuning/configs/) |
+| 어떤 명언을 검색 후보에 넣을까? | 명언 직접 검색(A), 라벨 점수 추가(B), 유사 고민의 승인 연결을 이용한 검색(C)을 같은 100개 합성 고민에서 비교했습니다. C의 NDCG@5는 0.5366, B는 0.3759였습니다. 후보 집합과 점수식이 함께 바뀐 비교이며, 상위 5개의 전체 명언 커버리지는 C가 낮았습니다. | [실험 설계](retrieve_ML/ARCHITECTURE_EVALUATION.md) · [비교 코드](retrieve_ML/compare_retrieval_architectures.py) · [100개 질의 결과표(HTML)](docs/retrieval_architecture_abc_100_report.html) |
+| 학습 리랭커가 최종 위로까지 개선할까? | 순서를 바꿔 평가한 비교쌍 1,000개에서 판정 불일치·모순을 걸러 483쌍을 구성하고 페르소나 단위로 교차검증했습니다. 휴리스틱·교차 특성 선형·LambdaMART의 후보로 만든 응답 90개를 사람이 검토한 결과, 학습 모델로 교체할 근거가 충분하지 않아 휴리스틱을 유지했습니다. | [선형 모델](retrieve_ML/train_label_cross.py) · [RankNet](retrieve_ML/train_ranknet.py) · [LambdaMART](retrieve_ML/train_lambdamart.py) · [응답 비교](generate_final_answer/run_comparison.py) · [사람 평가 분석](generate_final_answer/analyze_human_review.py) |
+| 기기에서 같은 후보를 어떻게 읽을까? | 임베딩 인덱스를 ID 목록과 Float32 벡터로 내보냅니다. 매니페스트에는 차원·프롬프트·모델 해시가 기록됩니다. | [인덱스 생성](retrieve_emb/build_embeddinggemma_index.py) · [Android 번들 변환](retrieve_emb/export_android_index.py) |
+
+## 최종 선택 경로
+
+- **입력 분석.** Python의 `FinalWorryQuotePipeline.recommend`는 원문에서 요약·라벨을 얻습니다. `search_labeled`는 원문으로 유사 고민을 찾고, 요약으로 명언의 적용 상황과 유사도를 계산합니다. [파이프라인](retrieve/final_pipeline.py)
+- **후보 순위.** `rank_safe_candidates`는 가까운 고민 50개의 승인 명언 ID를 합칩니다. 원문 유사도, 적용 상황 유사도, 같은 명언을 지지하는 고민 수, 라벨 일치 점수를 합산해 상위 5개를 반환합니다. 각 후보의 `components`에서 점수 기여도를 확인할 수 있습니다. [점수식](retrieve/rerank.py)
+- **응답 선택.** Android의 `RecommendQuotesUseCase`가 검색 후보와 사용자 원문을 선택기에 넘깁니다. 모델이 적합한 후보를 다시 정렬하면 선택기가 중복·범위·연속 순위를 검사하고 첫 번째 후보의 저장된 명언을 위로 응답과 함께 반환합니다. 후보가 비면 선택기를 호출하지 않습니다. [호출부](../Android/app/src/main/java/com/comfortforu/domain/usecase/RecommendQuotesUseCase.kt) · [프롬프트](../Android/app/src/main/java/com/comfortforu/data/retrieval/RecommendPrompt.kt) · [검증 코드](../Android/app/src/main/java/com/comfortforu/data/retrieval/LlmQuoteComfortSelector.kt)
+
+## 모델 없이 선택 과정 실행하기
+
+저장소 루트에서 NumPy가 설치된 Python으로 실행합니다.
+
+```sh
+python -X utf8 AI/selection_example.py
+```
+
+예제는 합성 후보와 고정 유사도를 실제 점수 함수에 넣고, 예시 모델 응답을 실험에서 사용한 검증 함수에 전달합니다. 출력에서 검색 순위와 최종 선택을 비교할 수 있습니다. 실제 모델 호출과 응답 평가는 [생성 비교 실험](generate_final_answer/README.md)에 설명되어 있습니다.

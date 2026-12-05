@@ -1,28 +1,31 @@
-# comfortforu · 위로를 전하는 앱
+# ComfortforU | 고민에 맞는 위로 문구 추천
 
-고민을 분석해 위로 문구를 추천하고, 편지와 답장을 연결하는 프로젝트입니다. 이 저장소는 기존 [AI·웹 프로젝트](https://github.com/allyes0712/comfortforu)와 [Kotlin Android 프로젝트](https://github.com/allyes0712/comfortforu_kotlin)의 현재 소스를 한곳에 정리한 포트폴리오용 스냅샷입니다.
+같은 명언도 고민에 따라 격려가 되거나 부담이 될 수 있습니다. ComfortforU는 입력과 비슷한 고민을 먼저 찾고, 그 고민에 적합하다고 평가한 명언만 후보로 모읍니다. Android 앱에서는 언어 모델이 최대 5개 후보 중 최종 명언을 고르고 위로 문장을 작성합니다.
 
-## 구성
+## 검색 방식을 어떻게 골랐나
 
-| 경로 | 내용 |
+합성 고민 100개마다 명언 262개 전체를 Gemma 4 31B로 평가했습니다. 유사 고민을 거쳐 후보를 찾는 방식은 명언을 직접 검색하는 방식보다 상위 결과의 적합도가 높았지만, 추천에 등장한 명언의 종류는 줄었습니다.
+
+| 검색 방식 | NDCG@5 | Recall@10 | 상위 5개에 등장한 고유 명언 |
+| --- | ---: | ---: | ---: |
+| A · 고민 원문으로 명언 직접 검색 | 0.3259 | 10.25% | 107 |
+| B · 직접 검색에 라벨 일치 점수 추가 | 0.3759 | 13.11% | 130 |
+| C · 유사 고민 50개의 승인 명언을 모아 재정렬 | **0.5366** | **20.90%** | 95 |
+
+별도의 리랭커 실험에서는 선형 모델과 LambdaMART까지 비교했습니다. 고민 30개에서 생성한 응답 90개의 사람 평가로는 학습 리랭커의 이점이 확인되지 않아 기존 점수식을 유지했습니다. [실험별 코드와 평가 근거](AI/README.md)
+
+## 코드를 따라가기
+
+1. **후보 검색** — 고민 원문과 요약을 각각 임베딩하고 유사 고민의 승인 명언을 점수순으로 반환합니다. [Python 추천 파이프라인](AI/retrieve/final_pipeline.py)
+2. **최종 선택** — 앱의 `recommendAnalyzed`가 검색 후보를 선택기에 전달합니다. 선택기는 모델이 반환한 순위와 인덱스를 검증한 뒤 저장된 명언과 생성된 위로 문장을 묶습니다. [앱 진입점](Android/app/src/main/java/com/comfortforu/domain/usecase/RecommendQuotesUseCase.kt) · [선택기](Android/app/src/main/java/com/comfortforu/data/retrieval/LlmQuoteComfortSelector.kt)
+3. **직접 확인** — 합성 입력으로 검색 2위 후보가 최종 1위로 선택되는 과정을 실행할 수 있습니다. [실행 예제](AI/selection_example.py)
+
+## 저장소 구성
+
+| 폴더 | 내용 |
 | --- | --- |
-| [`android/app`](android/app) | Jetpack Compose 앱, 온디바이스 추천·생성, JNI/llama.cpp 연동 |
-| [`android/server`](android/server) | Python 편지 매칭·검사 API와 로컬/클라우드 릴레이 |
-| [`web/AI`](web/AI) | 고민 데이터 생성·라벨링, LoRA 학습, 검색 인덱스와 추천 평가 코드 |
-| [`web/FE`](web/FE) · [`web/BE`](web/BE) | React/Vite 웹 화면과 Python 서버 프로토타입 |
-| [`web/docs`](web/docs) · [`android/docs`](android/docs) | 데이터 파이프라인 실험 및 앱 설계·검증 기록 |
+| [AI](AI/) | 데이터 생성·라벨링, LoRA 학습, 검색·리랭킹 실험, 최종 응답 평가 |
+| [Android](Android/) | Kotlin·Compose 앱, JNI 추론, Python 편지 서버. [네이티브 의존성 준비](Android/third_party/README.md) · [서버 실행](Android/server/README.md) |
+| [Web](Web/) | React/Vite 프런트엔드, Python 백엔드 프로토타입, 초기 하드웨어 글꼴 도구. 웹 화면은 `Web/FE`에서 `npm ci` 후 `npm run dev`로 실행합니다. |
 
-## 주요 구현
-
-- 고민 텍스트에서 감정·상황·행동을 분석하고 관련 위로 문구 후보를 검색합니다. [AI 작업 흐름](web/AI/README.md)
-- 임베딩 인덱스를 Android용 번들로 변환하고 앱의 검색·추천 로직에서 사용합니다. [검색 데이터 계약](web/AI/retrieve_emb/README.md)
-- 편지를 공개한 사용자를 유사 고민 기반으로 연결하고, 편지와 답장의 안전성을 검사합니다. [서버 설계와 평가](android/server/README.md)
-- Compose UI, 오프라인 모델 관리, 편지함, 온디바이스 추론을 구현했습니다. [앱 검증 기록](android/docs/project-review.md)
-
-## 시작하기
-
-Android: `git clone --recurse-submodules`로 받은 뒤 Android Studio에서 `android/`를 엽니다. SDK/NDK와 GGUF 모델은 별도로 준비해야 합니다. 모델 파일과 실험 산출물은 이 저장소에 포함하지 않았습니다. [앱 테스트 안내](android/app/src/TESTING.md)
-
-웹 프로토타입: `cd web/FE && npm ci && npm run dev`. AI 파이프라인은 [실행 안내](web/AI/README.md)를 참고하세요. 서버는 [로컬 실행 안내](android/server/README.md)를 참고하세요.
-
-원본 프로젝트의 변경 이력은 각 저장소에 남아 있습니다. 이 저장소는 공개용으로 소스와 문서를 선별해 담았습니다.
+공개본에는 모델 가중치, 실제 검색 번들, 평가 원문을 제외했습니다. 기기에서 전체 추천을 실행하려면 호환되는 모델과 검색 번들을 별도로 준비해야 합니다.

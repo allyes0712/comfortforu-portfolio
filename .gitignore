@@ -22,4 +22,4 @@
 **/*.gguf
 **/*.f32
 **/evaluation_data/
-android/third_party/llama.cpp/
+Android/third_party/llama.cpp/
