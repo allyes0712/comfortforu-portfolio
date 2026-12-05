@@ -1,0 +1,52 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: server/cloud/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${API_BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: "${PORT:-8080}"
+      MAILBOX_MODE: "${MAILBOX_MODE:-matching}"
+      MAILBOX_DB: "${MAILBOX_DB:-}"
+      RELAY_PUBLIC_URL: "${RELAY_PUBLIC_URL:-}"
+      RELAY_ADMIN_PASSWORD: "${RELAY_ADMIN_PASSWORD:-}"
+      RELAY_ENROLLMENT_TOKEN: "${RELAY_ENROLLMENT_TOKEN:-}"
+      MODERATION_MODEL: "${MODERATION_MODEL:-gemma4:e2b}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://ollama:11434}"
+      MODERATION_TIMEOUT_SECONDS: "${MODERATION_TIMEOUT_SECONDS:-60}"
+      MODERATION_NUM_CTX: "${MODERATION_NUM_CTX:-16384}"
+      MATCH_THRESHOLD: "${MATCH_THRESHOLD:-0.61}"
+      REPLY_STANCE_TRIAL: "${REPLY_STANCE_TRIAL:-0}"
+    volumes:
+      - mailbox:/var/lib/comfortforu
+
+  # 같은 VM에서 추론할 때만 실행한다. 모델 포트는 Compose 내부 네트워크에서 접근한다.
+  ollama:
+    profiles: [inference]
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-0.33.3}
+    restart: unless-stopped
+    volumes:
+      - models:/root/.ollama
+
+  # 관리형 HTTPS 진입점이 없는 VM에서는 Caddy가 인증서를 발급하고 갱신한다.
+  https:
+    profiles: [https]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_HOSTNAME: "${PUBLIC_HOSTNAME:-localhost}"
+      API_PORT: "${PORT:-8080}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+volumes:
+  mailbox:
+  models:
+  certificates:

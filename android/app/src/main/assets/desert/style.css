@@ -1,0 +1,5 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e0ae97}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;background:linear-gradient(#ad8290,#f7c2a3 49%,#edb08d 70%);outline:none}
+canvas:active{cursor:grabbing}
+#hint{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;padding:8px 14px;width:max-content;max-width:92vw;border-radius:18px;color:#fff2d9;background:#38231edb;font:14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}

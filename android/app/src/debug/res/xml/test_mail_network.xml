@@ -1,0 +1,4 @@
+<network-security-config>
+    <!-- 디버그 릴레이의 사설 IPv4와 포트는 앱에서 검사한다. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

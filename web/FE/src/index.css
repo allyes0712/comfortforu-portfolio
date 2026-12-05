@@ -1,0 +1,18 @@
+@font-face {
+  font-family: 'pixelFont';
+  /* 내가 부를 이름 */
+  /* ttf 대신 woff2를 우선적으로 로드 */
+  src: url('./assets/fonts/ThinDungGeunMo.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  /* 폰트 로딩 전에는 기본 폰트로 보여주기 (로딩 속도 개선) */
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.font-pixel {
+  font-family: 'pixelFont', monospace;
+}

@@ -1,0 +1,3 @@
+# 웹 테스트에서도 앱에 포함된 양자화 가중치로 각 고민을 임베딩한다.
+FROM ../../app/src/main/assets/models/embeddinggemma-300m-Q4_0.gguf
+PARAMETER num_ctx 512

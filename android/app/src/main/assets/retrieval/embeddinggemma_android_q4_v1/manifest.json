@@ -1,0 +1,38 @@
+{
+  "format": "comfortforu.android.retrieval.v1",
+  "source_index_version": "embeddinggemma_android_q4_v1",
+  "embedding_model": "embeddinggemma-android-q4:latest",
+  "embedding_runtime": "ollama",
+  "target_runtime_compatibility": "model-aligned-runtime-unverified",
+  "compatibility_note": "The corpus was embedded from the exact Android GGUF artifact, but parity with the Android llama.cpp pooling/tokenization runtime still requires an on-device test.",
+  "dimension": 768,
+  "dtype": "float32",
+  "byte_order": "little-endian",
+  "l2_normalized": true,
+  "query_prefix": "task: search result | query: ",
+  "document_prefix": "title: none | text: ",
+  "worry_count": 11972,
+  "quote_count": 262,
+  "approved_link_count": 160140,
+  "files": {
+    "worries": "worries.jsonl",
+    "quotes": "quotes.jsonl",
+    "worry_ids": "worry_ids.json",
+    "quote_ids": "quote_ids.json",
+    "worry_embeddings": "worry_embeddings.f32",
+    "quote_case_embeddings": "quote_case_embeddings.f32"
+  },
+  "model_artifact": {
+    "name": "embeddinggemma-300m-Q4_0.gguf",
+    "sha256": "edc6015cb15694c27be7d1d33f1bc015db9a358ff51ed524628c027504907ba9",
+    "size": 277852192
+  },
+  "sha256": {
+    "worries.jsonl": "5f576494a2118c51ee909de940c29590114a27190493b692b6c65ba6af92fcd7",
+    "quotes.jsonl": "9dfb4486993b29abb15a8a282b752e4bdf1279e2132abc4039c42d03a4a23c4b",
+    "worry_ids.json": "1932bd85ffb07a701d3572a1baa41d44bce18c5acd9a3da4a4e33515cb91612c",
+    "quote_ids.json": "3d30b85b29758038257ce281cfa38cbcb6606b5ad13270c557c035b54ca32b03",
+    "worry_embeddings.f32": "e1095f1a26e1de1b29f04bbb3b11d353a0f22037d16d44b87562940d23e59e27",
+    "quote_case_embeddings.f32": "f27812ef39183f6b22000a93a6b7af8162f95eed7dd04e838a7925517f319d19"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "models": {
+    "generation": {
+      "backend": "ollama",
+      "name_or_path": "gemma4:26b",
+      "ollama_url": "http://127.0.0.1:11434/api/generate",
+      "num_ctx": 4096,
+      "enable_thinking": false,
+      "keep_alive": "30m",
+      "timeout_seconds": 600
+    },
+    "analysis": {
+      "backend": "ollama",
+      "name_or_path": "gemma4:26b",
+      "ollama_url": "http://127.0.0.1:11434/api/generate",
+      "num_ctx": 4096,
+      "enable_thinking": false,
+      "keep_alive": "30m",
+      "timeout_seconds": 600
+    },
+    "finetuning": {
+      "name_or_path": "google/gemma-4-E2B-it",
+      "revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
+    }
+  },
+  "worry_generation": {
+    "pipeline": "nemotron_age_situation_balanced_v1",
+    "dataset": "nvidia/Nemotron-Personas-Korea",
+    "output_root": "../../data/generated/worries/nemotron_balanced",
+    "per_cell": 100,
+    "seed": 3407,
+    "save_every": 25,
+    "max_generation_retries": 3,
+    "max_label_retries": 3,
+    "prompt_version": "nemotron_age_situation_balanced_v1",
+    "schema_version": "v2",
+    "emotion_is_generation_target": false,
+    "intervention_enabled": false
+  },
+  "worry_analysis": {
+    "input_file": "../../data/source/worries/seed_worries.csv",
+    "output_file": "../../data/labeled/worries/gemma4_seed_worries_141_labeled.csv",
+    "target_column": "worry",
+    "schema_version": "v1",
+    "task": "analysis",
+    "save_every": 25,
+    "max_new_tokens": 512,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_attempts_per_row": 3,
+    "prompt_version": "worry_analysis_v1"
+  },
+  "training_data": {
+    "train_input": "../../data/labeled/worries/gemma4_26b_a4b_labeled.csv",
+    "test_input": "../../data/labeled/worries/gemma4_seed_worries_141_labeled.csv",
+    "train_output": "../../data/processed/gemma4_train_v1.csv",
+    "test_output": "../../data/processed/gemma4_test_v1.csv",
+    "schema_version": "v1"
+  }
+}

@@ -1,0 +1,13 @@
+import importlib.util,json
+from pathlib import Path
+P=Path(__file__).resolve().parents[1]/"future_worry/context_composition_generation/run_context_generation_ablation.py";S=importlib.util.spec_from_file_location("ablation",P);M=importlib.util.module_from_spec(S);S.loader.exec_module(M)
+def test_quality_gate_recomputed():
+ v={"context_a_utilization":1,"context_b_utilization":1,"interaction_validity":2,"joint_dependency":2,"emergence":2,"trigger_plausibility":1,"naturalness":2,"recap_failure":False,"source_echo_failure":False,"unsupported_major_fact":False,"unsupported_causality":False,"unsupported_tension":False,"one_context_only_failure":False,"strong_multi_context":False,"failure_reasons":[],"reason":"ok"};assert M.parse_quality(json.dumps(v))["strong_multi_context"] is True
+def test_raw_only_input_has_no_situation_or_latent():
+ p={"context_a":"A","context_b":"B","situation_a":"건강/신체","situation_b":"자아"};text=M.input_block(p,"RAW_ONLY",None);assert "건강/신체" not in text and "LATENT" not in text
+def test_trigger_families_are_fixed_and_distinct(): assert len(set(M.TRIGGER_FAMILIES))==3
+def test_condition_dashboard_contains_inputs_and_three_conditions(tmp_path):
+ p={"pair_id":"p","selection_stratum":"H2_OLD0","human_composition_score":2,"old_composition_score":0,"temporal_score":1,"similarity":.4,"similarity_bin":"MID","context_a":"INPUT_A","context_b":"INPUT_B","situation_a":"자아","situation_b":"돈/경제"};lat={"p":{"latent_a":{"goal_or_need":"a","constraint_or_pressure":"a","state":"a"},"latent_b":{"goal_or_need":"b","constraint_or_pressure":"b","state":"b"},"interaction_mechanism":"GOAL_CONFLICT"}};rows=[]
+ for c in M.CONDITIONS:
+  for i in range(1,4):rows.append({**p,"sample_id":f"p:{c}:c{i}","condition":c,"candidate_index":i,"trigger_family":M.TRIGGER_FAMILIES[i-1],"trigger":"T","current_worry":"W","generation_trace":{},"generated_primary_situation":"자아","generated_secondary_situation":None,"quality":{"strong_multi_context":True,"context_a_utilization":2,"context_b_utilization":2,"interaction_validity":2,"joint_dependency":2,"emergence":2,"naturalness":2,"trigger_plausibility":2,"recap_failure":False,"source_echo_failure":False,"unsupported_major_fact":False,"unsupported_causality":False,"unsupported_tension":False,"one_context_only_failure":False,"reason":"ok"}})
+ comp={c:{"strong_multi_context_rate":1,"source_echo_failure_rate":0} for c in M.CONDITIONS};div=[{"pair_id":"p","condition":c,"mean_trigger_similarity":.2,"mean_worry_similarity":.3,"trigger_collapse":False} for c in M.CONDITIONS];out=tmp_path/"x.html";M.render_condition_dashboard(out,[p],rows,lat,comp,div);text=out.read_text(encoding="utf-8");assert "INPUT_A" in text and "INPUT_B" in text and all(c in text for c in M.CONDITIONS)

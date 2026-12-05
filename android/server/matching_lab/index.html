@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>고민 매칭 실험실 · Comfortforu</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap brand"><span class="symbol" aria-hidden="true">≈</span>Comfortforu <span class="section-name">매칭 실험실</span><a class="lab-nav" href="/review">평가 데이터 검토</a></div></header>
+  <main class="wrap">
+    <h1>고민 매칭 실험실</h1>
+    <p id="intro">사용자별로 고민을 입력하면 누구에게 편지가 연결될지 확인할 수 있어요.</p>
+    <form id="lab">
+      <fieldset id="editor" disabled>
+        <legend>테스트 사용자</legend>
+        <div class="editor-head"><h2>테스트 사용자</h2><button type="button" id="add">＋ 사용자 추가</button></div>
+        <p class="hint" id="guide">고민을 오래된 순서로 한 줄에 하나씩 입력하세요.</p>
+        <div id="users"></div>
+        <div class="actions"><span class="hint">편지함에 저장하거나 실제로 발송하지 않습니다.</span><button class="primary" type="submit">매칭 실행</button></div>
+      </fieldset>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="output" hidden><h2>매칭 결과</h2><p id="summary"></p><div id="results"></div></section>
+  </main>
+  <template id="card">
+    <section class="person">
+      <div class="person-head"><label>사용자 이름<input name="name" required maxlength="40" autocomplete="off"></label><button type="button" class="remove">삭제</button></div>
+      <label>최근 고민<textarea name="worries" rows="4" required placeholder="한 줄에 고민 한 건"></textarea></label>
+      <div class="letter-label"><label>보낼 편지 <span>선택</span><textarea name="letter" rows="2" placeholder="비워 두면 마지막 고민으로 매칭해요"></textarea></label></div>
+    </section>
+  </template>
+</body>
+</html>

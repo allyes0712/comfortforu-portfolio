@@ -1,0 +1,25 @@
+# Local environments and generated outputs
+**/.env
+**/.env.*
+**/local.properties
+**/.local/
+**/.gradle/
+**/.kotlin/
+**/build/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+**/mlruns/
+**/runs/
+**/results/
+**/outputs/
+**/models/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.gguf
+**/*.f32
+**/evaluation_data/
+android/third_party/llama.cpp/

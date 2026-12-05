@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193f41"><title>물가 우체국 · 마음해결소</title>
+  <link rel="stylesheet" href="/mail.css"><script src="/mail.js" defer></script>
+</head>
+<body>
+<header><div class="wrap brand"><span class="mark" aria-hidden="true">✉</span> 마음해결소 <span class="divider"></span><span class="subbrand">물가 우체국</span></div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><p class="eyebrow">COMFORT FOR U</p><h1>물가 편지함</h1><p>앱에서 띄운 고민을 읽고, 내 말로 위로를 건네세요.</p></div>
+    <div class="picture"><img src="/coast.webp" alt="노을이 비치는 물 위에 떠 있는 유리병"></div>
+  </section>
+  <div class="workspace">
+    <aside><h2>휴대폰 연결</h2><p id="connection-help">같은 Wi-Fi에서 디버그 앱의 물가 → 웹 편지함을 열고 아래 PC 주소를 입력하세요.</p>
+      <p id="address">PC의 Wi-Fi IPv4 주소를 확인하세요.</p>
+    </aside>
+    <section class="inbox"><div class="inbox-head"><h2>받은 편지 <span id="count">0</span></h2><button id="refresh">새로고침</button></div>
+      <div id="empty"><span class="envelope" aria-hidden="true">✉</span><h3>아직 도착한 편지가 없어요</h3><p>앱에서 보낸 편지가 이곳에 도착합니다.</p></div>
+      <div id="letters"></div><button id="more" hidden>이전 편지 더 보기</button>
+    </section>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main></body></html>

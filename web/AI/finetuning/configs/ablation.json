@@ -1,0 +1,55 @@
+{
+  "model": {
+    "name_or_path": "google/gemma-4-E2B-it",
+    "revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+    "auto_model_class": "multimodal_lm",
+    "trust_remote_code": false,
+    "use_fast_tokenizer": true,
+    "tokenizer_kwargs": {},
+    "torch_dtype": "bfloat16",
+    "load_in_4bit": false,
+    "local_files_only": true,
+    "chat_template_kwargs": {"enable_thinking": false},
+    "device_map": null,
+    "attn_implementation": null
+  },
+  "data": {
+    "train_file": "../../data/processed/gemma4_train_v1.csv",
+    "test_file": "../../data/processed/gemma4_test_v1.csv",
+    "max_length": 2048,
+    "max_worry_chars": 500
+  },
+  "training": {
+    "per_device_train_batch_size": 2,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 0.0002,
+    "warmup_steps": 100,
+    "max_steps": 1200,
+    "num_train_epochs": 1.0,
+    "logging_steps": 10,
+    "save_steps": 500,
+    "save_total_limit": 2,
+    "weight_decay": 0.01,
+    "lr_scheduler_type": "linear",
+    "optim": "adamw_torch",
+    "precision": "auto",
+    "seed": 3407,
+    "report_to": "none",
+    "resume_from_checkpoint": null,
+    "fail_fast": false
+  },
+  "experiments": [
+    {"name": "gemma4_e2b_r64_language", "r": 64, "lora_alpha": 64, "lora_dropout": 0.0, "target_modules": ".*language_model\\.layers\\.[0-9]+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"},
+    {"name": "gemma4_e2b_r32_language", "r": 32, "lora_alpha": 32, "lora_dropout": 0.0, "target_modules": ".*language_model\\.layers\\.[0-9]+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"},
+    {"name": "gemma4_e2b_r16_language", "r": 16, "lora_alpha": 16, "lora_dropout": 0.0, "target_modules": ".*language_model\\.layers\\.[0-9]+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"},
+    {"name": "gemma4_e2b_r64_attention", "r": 64, "lora_alpha": 64, "lora_dropout": 0.0, "target_modules": ".*language_model\\.layers\\.[0-9]+\\.self_attn\\.(q_proj|k_proj|v_proj|o_proj)"},
+    {"name": "gemma4_e2b_r64_mlp", "r": 64, "lora_alpha": 64, "lora_dropout": 0.0, "target_modules": ".*language_model\\.layers\\.[0-9]+\\.mlp\\.(gate_proj|up_proj|down_proj)"}
+  ],
+  "generation": {"max_new_tokens": 256, "temperature": 0.0, "top_p": 1.0},
+  "evaluation": {"embedding_model": "BAAI/bge-m3"},
+  "output": {
+    "training_root": "../runs/ablation",
+    "adapter_root": "../adapters/ablation",
+    "evaluation_root": "../evaluation_results/ablation"
+  }
+}

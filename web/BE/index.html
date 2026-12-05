@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 영화 추천기</title>
+    <style>
+        /* 간단한 스타일링 */
+        body { font-family: 'Noto Sans KR', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; font-size: 16px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        
+        /* 영화 카드 디자인 */
+        .movie-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 8px; background: #f9f9f9; }
+        .movie-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; color: #333; }
+        .movie-desc { font-size: 14px; color: #666; margin-bottom: 10px; }
+        .dislike-btn { background-color: #ff4d4d; font-size: 12px; padding: 5px 10px; }
+        .dislike-btn:hover { background-color: #cc0000; }
+    </style>
+</head>
+<body>
+
+    <h1>🎬 내 기분에 맞는 영화 추천</h1>
+    
+    <div class="search-box">
+        <input type="text" id="userInput" placeholder="예: 가슴이 웅장해지는 SF 영화 추천해줘" onkeypress="if(event.keyCode==13) getRecommendation()">
+        <button onclick="getRecommendation()">추천받기</button>
+    </div>
+
+    <div id="resultArea">
+        </div>
+
+    <script>
+        // 사용자가 '싫어요' 누른 영화 ID를 기억하는 저장소 (FE 메모리)
+        let dislikeList = [];
+
+        async function getRecommendation() {
+            const query = document.getElementById('userInput').value;
+            const resultArea = document.getElementById('resultArea');
+
+            if (!query) return alert("검색어를 입력하세요!");
+
+            resultArea.innerHTML = "<p>AI가 영화를 찾고 있습니다...🤖</p>";
+
+            try {
+                // 1. FastAPI에게 요청 보내기 (fetch)
+                const response = await fetch("http://127.0.0.1:8000/recommend", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        user_dislike_ids: dislikeList // 싫어요 목록도 같이 보냄
+                    }),
+                });
+
+                const data = await response.json();
+
+                // 2. 결과 화면에 그리기
+                resultArea.innerHTML = ""; // 로딩 문구 삭제
+                
+                if (data.length === 0) {
+                    resultArea.innerHTML = "<p>추천할 영화가 없어요 😭</p>";
+                    return;
+                }
+
+                data.forEach(movie => {
+                    // HTML 조립
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.innerHTML = `
+                        <div class="movie-title">${movie.title} <span style="font-size:12px; color:#999;">(유사도: ${movie.score.toFixed(4)})</span></div>
+                        <div class="movie-desc">${movie.desc}</div>
+                        <button class="dislike-btn" onclick="addDislike('${movie.id}')">이 영화 싫어요 👎</button>
+                    `;
+                    resultArea.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error(error);
+                resultArea.innerHTML = "<p style='color:red'>서버 연결 실패! CORS 설정이나 서버 상태를 확인하세요.</p>";
+            }
+        }
+
+        // '싫어요' 버튼 클릭 시 실행
+        function addDislike(movieId) {
+            dislikeList.push(movieId); // 목록에 추가
+            alert("이 영화는 제외하고 다시 추천합니다!");
+            getRecommendation(); // 즉시 재검색 (자동으로 빠진 결과가 나옴)
+        }
+    </script>
+</body>
+</html>

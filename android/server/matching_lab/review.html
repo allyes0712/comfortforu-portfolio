@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>평가 데이터 검토 · Comfortforu</title>
+  <link rel="stylesheet" href="/lab.css"><script src="/review.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap brand"><span class="symbol" aria-hidden="true">≈</span>Comfortforu <a class="lab-nav" href="/">매칭 실험실</a></div></header>
+  <main class="wrap review">
+    <h1>평가 데이터 검토</h1>
+    <p id="intro" role="status">저장된 매칭 결과를 불러오는 중입니다.</p>
+    <section id="workspace" hidden>
+      <details id="profile-book"><summary>수신 후보별 최근 고민 보기</summary><div id="profiles"></div></details>
+      <h2>편지별 매칭 결과</h2>
+      <div class="filters">
+        <label>연결 기준<select id="threshold"></select></label>
+        <label>판정<select id="outcome"></select></label>
+        <label>표본<select id="split"><option value="">전체 표본</option><option value="calibration">기준 선정용</option><option value="holdout">최종 검증용</option></select></label>
+        <label>편지 검색<input type="search" id="search" placeholder="편지 ID 또는 본문"></label>
+      </div>
+      <p class="hint" id="count" role="status"></p>
+      <div id="letters"></div>
+    </section>
+  </main>
+</body>
+</html>

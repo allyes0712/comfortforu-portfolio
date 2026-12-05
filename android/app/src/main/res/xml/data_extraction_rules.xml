@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- 복사하거나 다시 가져올 수 있는 모델과 선택 정보는 함께 제외한다. -->
+        <exclude domain="file" path="models/" />
+    </cloud-backup>
+</data-extraction-rules>

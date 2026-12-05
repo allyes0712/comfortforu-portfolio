@@ -1,0 +1,58 @@
+{
+  "model": {
+    "name_or_path": "Qwen/Qwen3-0.6B",
+    "trust_remote_code": false,
+    "use_fast_tokenizer": true,
+    "tokenizer_kwargs": {"fix_mistral_regex": true},
+    "torch_dtype": "auto",
+    "load_in_4bit": false,
+    "local_files_only": true,
+    "chat_template_kwargs": {"enable_thinking": false},
+    "device_map": null,
+    "attn_implementation": null
+  },
+  "data": {
+    "train_file": "../../data/processed/gemma4_train_v1.csv",
+    "test_file": "../../data/processed/gemma4_test_v1.csv",
+    "max_length": 512,
+    "max_worry_chars": 500,
+    "max_train_samples": 8,
+    "max_eval_samples": 2
+  },
+  "training": {
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 1,
+    "learning_rate": 0.0002,
+    "warmup_steps": 0,
+    "max_steps": 1,
+    "num_train_epochs": 1.0,
+    "logging_steps": 1,
+    "save_steps": 1,
+    "save_total_limit": 1,
+    "weight_decay": 0.0,
+    "lr_scheduler_type": "linear",
+    "optim": "adamw_torch",
+    "precision": "fp32",
+    "seed": 3407,
+    "report_to": "none",
+    "resume_from_checkpoint": null,
+    "fail_fast": true
+  },
+  "experiments": [
+    {
+      "name": "smoke_qwen3_0_6b",
+      "r": 4,
+      "lora_alpha": 4,
+      "lora_dropout": 0.0,
+      "target_modules": "all-linear",
+      "gradient_checkpointing": false
+    }
+  ],
+  "generation": {"max_new_tokens": 64, "temperature": 0.0, "top_p": 1.0},
+  "evaluation": {"embedding_model": null},
+  "output": {
+    "training_root": "../runs/smoke",
+    "adapter_root": "../adapters/smoke",
+    "evaluation_root": "../evaluation_results/smoke"
+  }
+}

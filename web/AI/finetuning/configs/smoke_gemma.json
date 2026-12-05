@@ -1,0 +1,60 @@
+{
+  "model": {
+    "name_or_path": "google/gemma-4-E2B-it",
+    "revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+    "auto_model_class": "multimodal_lm",
+    "trust_remote_code": false,
+    "use_fast_tokenizer": true,
+    "tokenizer_kwargs": {},
+    "torch_dtype": "bfloat16",
+    "load_in_4bit": false,
+    "local_files_only": true,
+    "chat_template_kwargs": {"enable_thinking": false},
+    "device_map": null,
+    "attn_implementation": null
+  },
+  "data": {
+    "train_file": "../../data/processed/gemma4_train_v1.csv",
+    "test_file": "../../data/processed/gemma4_test_v1.csv",
+    "max_length": 1024,
+    "max_worry_chars": 500,
+    "max_train_samples": 2,
+    "max_eval_samples": 1
+  },
+  "training": {
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 1,
+    "learning_rate": 0.0002,
+    "warmup_steps": 0,
+    "max_steps": 1,
+    "num_train_epochs": 1.0,
+    "logging_steps": 1,
+    "save_steps": 1,
+    "save_total_limit": 1,
+    "weight_decay": 0.0,
+    "lr_scheduler_type": "linear",
+    "optim": "adamw_torch",
+    "precision": "bf16",
+    "seed": 3407,
+    "report_to": "none",
+    "resume_from_checkpoint": null,
+    "fail_fast": true
+  },
+  "experiments": [
+    {
+      "name": "smoke_gemma4_e2b",
+      "r": 4,
+      "lora_alpha": 4,
+      "lora_dropout": 0.0,
+      "target_modules": ".*language_model\\.layers\\.[0-9]+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))",
+      "gradient_checkpointing": true
+    }
+  ],
+  "generation": {"max_new_tokens": 128, "temperature": 0.0, "top_p": 1.0},
+  "evaluation": {"embedding_model": null},
+  "output": {
+    "training_root": "../runs/smoke_gemma4",
+    "adapter_root": "../adapters/smoke_gemma4",
+    "evaluation_root": "../evaluation_results/smoke_gemma4"
+  }
+}
