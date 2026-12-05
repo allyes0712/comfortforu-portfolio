@@ -4,8 +4,8 @@
 
 | 질문 | 비교와 판단 | 실험 코드와 기록 |
 | --- | --- | --- |
-| 고민 데이터를 어떻게 만들고 라벨을 붙일까? | 페르소나와 상황을 조합해 고민을 생성하고, 상황 맥락과 사건 단서를 바꾸며 입력 품질을 검토했습니다. 이해·개입 라벨 스키마와 LoRA 학습 설정을 분리했습니다. | [데이터 생성](data_pipeline/worry_generation/) · [맥락 조합 실험](experiments/context_generation_ablation_v1.md) · [라벨 스키마](experiments/schema_v2.md) · [학습 설정](finetuning/configs/) |
-| 어떤 명언을 검색 후보에 넣을까? | 명언 직접 검색(A), 라벨 점수 추가(B), 유사 고민의 승인 연결을 이용한 검색(C)을 같은 100개 합성 고민에서 비교했습니다. C의 NDCG@5는 0.5366, B는 0.3759였습니다. 후보 집합과 점수식이 함께 바뀐 비교이며, 상위 5개의 전체 명언 커버리지는 C가 낮았습니다. | [실험 설계](retrieve_ML/ARCHITECTURE_EVALUATION.md) · [비교 코드](retrieve_ML/compare_retrieval_architectures.py) · [100개 질의 결과표(HTML)](docs/retrieval_architecture_abc_100_report.html) |
+| 고민 데이터를 어떻게 만들고 라벨을 붙일까? | 페르소나와 상황을 조합해 고민을 생성하고, 상황 맥락과 사건 단서를 바꾸며 입력 품질을 검토했습니다. 이해·개입 라벨 스키마와 LoRA 학습 설정을 분리했습니다. | [데이터 생성](data_pipeline/worry_generation/) · [맥락 조합 실험](data_pipeline/future_worry/context_composition_generation/run_context_generation_ablation.py) · [라벨 스키마](finetuning/src/worry_model/schema_v2.py) · [학습 설정](finetuning/configs/) |
+| 어떤 명언을 검색 후보에 넣을까? | 명언 직접 검색(A), 라벨 점수 추가(B), 유사 고민의 승인 연결을 이용한 검색(C)을 같은 100개 합성 고민에서 비교했습니다. C의 NDCG@5는 0.5366, B는 0.3759였습니다. 후보 집합과 점수식이 함께 바뀐 비교이며, 상위 5개의 전체 명언 커버리지는 C가 낮았습니다. | [실험 설계](retrieve_ML/ARCHITECTURE_EVALUATION.md) · [비교 코드](retrieve_ML/compare_retrieval_architectures.py) |
 | 학습 리랭커가 최종 위로까지 개선할까? | 순서를 바꿔 평가한 비교쌍 1,000개에서 판정 불일치·모순을 걸러 483쌍을 구성하고 페르소나 단위로 교차검증했습니다. 휴리스틱·교차 특성 선형·LambdaMART의 후보로 만든 응답 90개를 사람이 검토한 결과, 학습 모델로 교체할 근거가 충분하지 않아 휴리스틱을 유지했습니다. | [선형 모델](retrieve_ML/train_label_cross.py) · [RankNet](retrieve_ML/train_ranknet.py) · [LambdaMART](retrieve_ML/train_lambdamart.py) · [응답 비교](generate_final_answer/run_comparison.py) · [사람 평가 분석](generate_final_answer/analyze_human_review.py) |
 | 기기에서 같은 후보를 어떻게 읽을까? | 임베딩 인덱스를 ID 목록과 Float32 벡터로 내보냅니다. 매니페스트에는 차원·프롬프트·모델 해시가 기록됩니다. | [인덱스 생성](retrieve_emb/build_embeddinggemma_index.py) · [Android 번들 변환](retrieve_emb/export_android_index.py) |
 

@@ -23,3 +23,17 @@
 **/*.f32
 **/evaluation_data/
 Android/third_party/llama.cpp/
+
+# Internal development reports, figures, and working documents
+/AI/docs/
+/AI/experiments/
+/Android/docs/
+/Android/app/learning/retrieval-course/lessons/
+/AI/data_pipeline/future_worry/context_composition_generation/plan.md
+/AI/data_pipeline/future_worry/temporal_grouping/plan.md
+/Android/app/learning/retrieval-course/README.md
+/Android/server/profile_evaluation/README.md
+/Android/server/moderation/README.md
+/Android/server/profile_evaluation/matching-by-letter.png
+/Android/server/profile_evaluation/matching-overview.png
+/AI/retrieve_ML/reports/

@@ -191,7 +191,7 @@ python -m unittest discover -s tests -v
 - 중복 따옴표가 포함된 solution 라벨 정규화
 - 학습과 평가가 동일한 prompt/schema/parser 사용
 
-현재 학습 config와 기존 adapter는 검수된 v2 학습 데이터가 아직 없으므로 v1을 유지합니다. v2 단건 생성·검증과 migration/calibration 절차는 [schema v2 문서](../experiments/schema_v2.md)를 참고하세요.
+현재 학습 config와 기존 adapter는 검수된 v2 학습 데이터가 아직 없으므로 v1을 유지합니다. v2 라벨의 필드와 검증 규칙은 [스키마 구현](src/worry_model/schema_v2.py)을 참고하세요.
 - adapter에 실제 사용 설정과 학습 metric 저장
 
 과거 코드는 `archive/`에서만 참고하고 재현 가능한 새 학습·평가는 CLI에서 실행합니다.

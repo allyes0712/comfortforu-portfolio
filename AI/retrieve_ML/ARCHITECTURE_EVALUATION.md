@@ -59,7 +59,7 @@ python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py report --scope 
 `judge`는 저장된 모델 식별 정보와 설정을 확인하고 이미 성공한 호출을 건너뛴다. `--max-calls 1`로 호출 한 번의 소요 시간을 측정할 수 있다. `--execute`를 생략하면 평가 작업만 준비한다. `render`는 진행 상황을 보여주는 HTML을 갱신하며, 품질 지표는 평가 완료 후 게시한다. 오류가 발생하면 응답 원문을 보존하고 실행을 멈춘다. 누락된 판정은 부적합 판정으로 집계하지 않는다.
 
 - 실행 결과 디렉터리 — `AI/retrieve_ML/results/architecture_abc_20261025/`
-- 13개 질의 보고서 — [AI/docs/retrieval_architecture_abc_report.html](../docs/retrieval_architecture_abc_report.html)
+- 13개 질의 보고서 — `AI/docs/retrieval_architecture_abc_report.html`
 - 사람 검토용 파일 — `full13/human_review_blind.csv`에는 세 방식의 상위 10개 결과를 합친 뒤 순서를 섞어 담는다. 방식 이름과 모델 등급은 가린다. 이 파일은 검토 입력을 제공한다. 사람 검토 완료 여부를 확인하거나 사람 판정 기준의 전체 목록 재현율을 계산하려면 별도의 판정 결과가 필요하다.
 
 ## 결과 해석 범위
@@ -77,4 +77,4 @@ python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py judge --scope f
 python -X utf8 AI/retrieve_ML/compare_retrieval_architectures.py report --scope full100
 ```
 
-100개 질의 보고서는 호출 10회가 완료될 때마다 갱신되며, 실행 중에는 브라우저가 30초마다 새로고침한다. 전체 평가가 끝난 뒤 품질 지표의 평균을 게시한다. 원래의 13개 질의 보고서는 따로 보관하며 보고서를 갱신해도 기존 사람 주석은 보존된다. [AI/docs/retrieval_architecture_abc_100_report.html](../docs/retrieval_architecture_abc_100_report.html)
+100개 질의 보고서는 호출 10회가 완료될 때마다 갱신되며, 실행 중에는 브라우저가 30초마다 새로고침한다. 전체 평가가 끝난 뒤 품질 지표의 평균을 게시한다. 원래의 13개 질의 보고서는 따로 보관하며 보고서를 갱신해도 기존 사람 주석은 보존된다. `AI/docs/retrieval_architecture_abc_100_report.html`
