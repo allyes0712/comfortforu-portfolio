@@ -6,7 +6,21 @@
 
 ## 전체 데이터 파이프라인
 
-![페르소나와 상황에서 생성한 고민 및 외부 고민을 라벨링하고 명언의 적용 상황과 연결한다. 승인된 쌍으로 Python 인덱스와 Android 번들을 만들며, 라벨링한 고민은 페르소나 단위로 학습·검증·테스트 세트로도 나눈다.](../docs/images/data-pipeline.png)
+```mermaid
+flowchart TD
+    persona["페르소나 × 13개 상황"] --> generate["고민 초안 생성 및 품질 판정"]
+    generate -->|통과| worry["고민 요약과 감정·상황 라벨 추출"]
+    external["외부 고민 원문"] --> worry
+    quote["명언 원문과 고유 ID"] --> label["명언의 적용 상황과 라벨 추출"]
+    worry --> split["페르소나 단위로 학습·검증·테스트 세트 분할"]
+    worry --> candidates["요약과 적용 상황의 유사도에 라벨 점수를 더해 고민당 최대 50개 명언 검색"]
+    label --> candidates
+    candidates --> judge["평가 모델이 고민–명언 쌍의 적합성 판정"]
+    judge -->|승인| links["고민별로 승인된 명언 ID 저장"]
+    links -->|전체 판정 완료| index["고민 원문·명언 적용 상황을 임베딩해 Python 검색 인덱스 구축"]
+    index --> bundle["Android 번들로 변환 · JSONL 레코드, Float32 벡터, 매니페스트"]
+    bundle --> review["번들 검토 후 앱 검색 자산에 반영"]
+```
 
 오프라인에서는 **고민 하나에 어울리는 명언 최대 50개**를 찾아 적합성을 판정합니다. 앱에서는 반대로 **사용자 입력과 비슷한 고민 최대 50개**를 먼저 찾고, 그 고민들에 이미 승인된 명언을 추천 후보로 모읍니다. [후보 판정과 번들 생성 코드](run_dataset_pipeline.py) · [앱의 추천 흐름](../../README.md#앱에서-위로-문구를-고르는-과정)
 
