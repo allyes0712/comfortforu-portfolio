@@ -1,6 +1,10 @@
 # ComfortforU · 고민에 맞는 명언과 위로
 
 ComfortforU는 고민을 적으면 그 상황에 어울리는 명언 한 편과 짧은 위로를 건네는 Android 앱입니다. 같은 명언이라도 누구에게는 격려가 되고 누구에게는 부담이 됩니다. 그래서 먼저 비슷한 고민을 찾고, 그 고민에 적합하다고 평가한 명언 중에서 한 편을 고릅니다.
+| 보낸 메시지 | 추천받은 명언 |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/817daafb-16db-4d2b-b080-3783d099ce18" width="400"/> | <img src="https://github.com/user-attachments/assets/5ddaa128-03bb-4072-bb2d-fdde1e7bac74" width="400"/> |
+
 
 ## 앱에서 위로 문구를 고르는 과정
 
