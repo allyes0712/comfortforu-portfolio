@@ -1,8 +1,8 @@
-# Gemma 4 E2B-it 고민 분석 모델 학습·평가
+# Gemma 4 E2B 고민 분석 모델
 
-감정, 상황, 솔루션, 행동을 분류하고 고민을 요약하도록 `google/gemma-4-E2B-it`을 LoRA로 학습·평가하는 코드입니다. 모델 ID와 revision, LoRA 범위는 JSON 설정에 있습니다.
+Gemma 4 E2B가 고민의 상황과 감정을 얼마나 잘 짚는지 알아보기 위해, 26B 모델이 붙인 라벨로 LoRA를 학습했습니다. [증류 실험 보고서](DISTILLATION_EVALUATION.md)에는 새 페르소나의 고민 52개에서 측정한 학습 전후 결과가, [실험 코드](distill_label_pilot.py)에는 표본 선정과 채점 방법이 있습니다.
 
-이전 Gemma 3 checkpoint, adapter, ablation, 평가 결과는 `AI/archive/20260825_gemma3_qwen_legacy/`로 이동했습니다. 새 실험은 이 문서의 CLI만 사용합니다.
+아래는 별도로 제공하는 범용 학습·평가 CLI 안내입니다. 기본 설정은 v1 CSV를 읽어 요약, 감정, 상황, 해결책, 행동을 학습합니다.
 
 ## 구조
 
@@ -44,13 +44,13 @@ python -m pip install -r requirements.txt
 python -m pip install bitsandbytes
 ```
 
-## 학습
+## v1 CSV로 학습하기
 
 ```bash
 python train.py --config configs/base.json
 ```
 
-완성된 adapter가 이미 있으면 해당 실험은 건너뜁니다. 다시 학습하려면 `--force`를 사용합니다.
+학습을 마친 어댑터가 이미 있으면 해당 실험은 건너뜁니다. 다시 학습하려면 `--force`를 사용합니다.
 
 ```bash
 python train.py --config configs/base.json --force
@@ -65,7 +65,7 @@ python train.py \
   --experiment r64_attention
 ```
 
-## 모델만 교체하기
+## 다른 기본 모델 사용하기
 
 같은 Gemma 4 멀티모달 계열은 코드를 수정하지 않고 `--model`로 Hugging Face 모델 ID나 로컬 경로를 전달할 수 있습니다.
 
@@ -86,7 +86,7 @@ python train.py \
 }
 ```
 
-Gemma 4가 아닌 일반 text-only Causal LM으로 바꿀 때는 `auto_model_class`를 `causal_lm`으로 함께 변경해야 합니다. 프롬프트 문법은 tokenizer의 `chat_template`를 사용하고, 없으면 단순 `User/Assistant` 형식을 적용합니다.
+Gemma 4가 아닌 일반 text-only Causal LM으로 바꿀 때는 `auto_model_class`를 `causal_lm`으로 함께 변경해야 합니다. 프롬프트 문법은 토크나이저의 `chat_template`를 사용하고, 없으면 단순 `User/Assistant` 형식을 적용합니다.
 
 Qwen3처럼 chat template 옵션이 있는 모델은 설정으로 전달할 수 있습니다.
 
@@ -98,7 +98,7 @@ Qwen3처럼 chat template 옵션이 있는 모델은 설정으로 전달할 수 
 }
 ```
 
-tokenizer별 추가 옵션은 `model.tokenizer_kwargs`에 지정합니다.
+토크나이저별 추가 옵션은 `model.tokenizer_kwargs`에 지정합니다.
 
 Gemma 4 E2B에는 language model 외에 vision/audio tower가 있습니다. 기본 LoRA 정규식은 `model.language_model.layers.*` 아래 attention과 MLP만 선택하여 다른 modality tower를 학습 대상에서 제외합니다.
 
@@ -115,13 +115,13 @@ Gemma 4 E2B에는 language model 외에 vision/audio tower가 있습니다. 기�
 
 ## 평가
 
-설정의 `output.adapter_root`에 있는 모든 adapter를 평가합니다.
+설정의 `output.adapter_root`에 있는 모든 어댑터를 평가합니다.
 
 ```bash
 python evaluate.py --config configs/base.json
 ```
 
-특정 adapter만 평가할 수도 있습니다.
+특정 어댑터만 평가할 수도 있습니다.
 
 ```bash
 python evaluate.py \
@@ -143,7 +143,7 @@ evaluation_results/
 
 ## 데이터 규격
 
-기본 학습 파일은 `AI/data/processed/gemma4_train_v1.csv`, 평가 파일은 `gemma4_test_v1.csv`입니다. 두 파일은 `AI/data_pipeline/label_extraction/tools/prepare_training.py`가 labeled 데이터의 유효성, 정확 중복, train/test overlap을 검사한 뒤 생성합니다. 두 CSV에는 다음 컬럼이 필요합니다.
+기본 학습 파일은 `AI/data/processed/gemma4_train_v1.csv`, 평가 파일은 `gemma4_test_v1.csv`입니다. 두 파일은 `AI/data_pipeline/label_extraction/tools/prepare_training.py`가 labeled 데이터의 유효성, 행 중복, 학습·평가 데이터 간 중복을 검사한 뒤 생성합니다. 두 CSV에는 다음 컬럼이 필요합니다.
 
 | 컬럼 | 형식 | 예시 |
 |---|---|---|
@@ -162,10 +162,10 @@ evaluation_results/
 
 - `model.name_or_path`: Hugging Face 모델 ID 또는 로컬 모델 경로
 - `model.load_in_4bit`: QLoRA 사용 여부
-- `data.max_length`: prompt와 응답을 합친 최대 token 길이
+- `data.max_length`: prompt와 응답을 합친 최대 토큰 길이
 - `data.max_train_samples`: smoke test 등에서 사용할 최대 학습 행 수. 생략하면 전체 사용
 - `data.max_eval_samples`: smoke test 등에서 사용할 최대 평가 행 수. 생략하면 전체 사용
-- `training.max_steps`: 학습 step 수. `-1`이면 `num_train_epochs` 사용
+- `training.max_steps`: 학습 스텝 수. `-1`이면 `num_train_epochs` 사용
 - `experiments`: 순차 실행할 LoRA 구성
 - `generation`: 평가 생성 옵션
 - `evaluation.embedding_model`: case 유사도 측정 모델 또는 `null`
@@ -181,22 +181,12 @@ GPU나 모델 다운로드 없이 데이터 정규화, 응답 파싱, prompt mas
 python -m unittest discover -s tests -v
 ```
 
-## 이전 노트북과 달라진 점
+## 학습과 추론에서 같은 형식 쓰기
 
-- Gemma 전용 `<start_of_turn>` 문자열 제거
-- Unsloth 전용 학습 호출 제거
-- 모델 ID와 실험 조건을 JSON 설정으로 이동
-- assistant 응답 token에만 loss 적용
-- prompt를 포함한 전체 출력 대신 새로 생성된 token만 디코딩
-- 중복 따옴표가 포함된 solution 라벨 정규화
-- 학습과 평가가 동일한 prompt/schema/parser 사용
+모델별 대화 형식은 토크나이저에서 읽고, 학습 손실은 모델이 답해야 하는 토큰에만 적용합니다. 평가할 때도 같은 프롬프트와 파서를 사용하며, 입력 다음에 새로 생성된 토큰만 디코딩합니다. 학습이 끝나면 어댑터와 함께 실행 설정과 지표를 저장합니다.
 
-현재 학습 config와 기존 adapter는 검수된 v2 학습 데이터가 아직 없으므로 v1을 유지합니다. v2 라벨의 필드와 검증 규칙은 [스키마 구현](src/worry_model/schema_v2.py)을 참고하세요.
-- adapter에 실제 사용 설정과 학습 metric 저장
-
-과거 코드는 `archive/`에서만 참고하고 재현 가능한 새 학습·평가는 CLI에서 실행합니다.
-
-## CPU smoke test
+기본 CLI가 읽는 v1 CSV와 증류 실험의 v2 라벨은 구조가 다릅니다. v2 필드와 검증 규칙은 [스키마 구현](src/worry_model/schema_v2.py)에 있습니다.
+## 작은 표본으로 실행 점검하기
 
 GPU 없이 코드 경로만 확인할 때는 작은 모델과 [configs/smoke.json](configs/smoke.json)을 사용합니다.
 

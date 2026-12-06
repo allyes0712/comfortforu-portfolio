@@ -1,17 +1,13 @@
-# Context Composition generation experiments
+# 두 고민의 맥락을 조합하는 실험
 
-Atomic worry pair의 composability를 생성 전에 예측하지 않고, 실제 A/B 기반
-CURRENT WORRY C를 생성한 후 품질과 pair realizability를 평가하는 실험이다.
+같은 사람이 쓴 두 고민(A, B)을 바탕으로 새로운 사건과 그 이후의 고민(C)을 만듭니다. C를 읽고 두 원문의 맥락이 자연스럽게 이어지는지, 원문 표현을 그대로 반복하지는 않았는지 평가합니다.
 
-- `plan.md`: generate-and-filter 개편 계획
-- `context_worry_generator.md`: A/B에서 trigger와 현재 고민 C를 생성하는 prompt
-- `context_judge_prompt.md`: 실제 A/B/trigger/C를 평가하는 Generated-C Judge prompt
-- `run_composition_generation_pilot.py`: annotation 기반 15 pair 생성 파일럿 runner
-- `run_context_generation_ablation.py`: RAW / RAW+Situation / Latent 3조건 source-echo ablation
-- `ablation_generator_prompt.md`: condition 및 trigger-family 공통 generator prompt
-- `ablation_quality_judge_prompt.md`: source echo를 분리 판정하는 Generated-C Judge
+| 실험 | 방법 |
+| --- | --- |
+| 15쌍 파일럿 | `run_composition_generation_pilot.py`가 사람이 검토한 고민 쌍에서 후보를 생성합니다. 생성 지침은 `context_worry_generator.md`, 평가 지침은 `context_judge_prompt.md`에 있습니다. |
+| 입력 표현 비교 | `run_context_generation_ablation.py`가 원문만 쓸 때, 원문에 상황 라벨을 더할 때, 맥락을 추상화할 때를 비교합니다. `ablation_generator_prompt.md`와 `ablation_quality_judge_prompt.md`를 사용합니다. |
 
-## Pilot 실행
+## 파일럿 실행
 
 ```bash
 python AI/data_pipeline/future_worry/context_composition_generation/run_composition_generation_pilot.py \
@@ -21,4 +17,4 @@ python AI/data_pipeline/future_worry/context_composition_generation/run_composit
   --generation-model gemma4:26b --judge-model gemma4:26b --resume
 ```
 
-Temporal judge/cache는 입력 분석 정보로만 사용하며 이 runner가 변경하지 않는다.
+이 실험은 시간적 연속성 평가에서 저장한 판정과 캐시를 입력으로 읽습니다.

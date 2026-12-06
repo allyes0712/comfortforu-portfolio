@@ -1,20 +1,14 @@
-# 최종 검색 산출물
+# 검색 인덱스와 Android 번들
 
-현재 기준은 **embeddinggemma_android_q4_v1**입니다. Android에 전달할 때는 아래
-`android_index`의 해당 버전 폴더 전체를 사용합니다. 기계가 읽는 경로 목록은
-[CURRENT.json](CURRENT.json)에 있습니다. 모든 경로는 이 디렉터리 기준입니다.
+최종 인덱스 `embeddinggemma_android_q4_v1`에는 고민 11,972개와 명언 262개를 잇는 승인 연결 160,140개가 들어 있습니다. 벡터는 768차원입니다. 승인된 명언이 하나도 없는 고민 675개는 인덱스에서 제외하고 `dropped_worries.jsonl`에 기록했습니다.
 
-## 사용할 산출물
+다음은 로컬에서 데이터를 생성했을 때의 경로입니다. 경로는 모두 `AI/data/retrieved/`를 기준으로 합니다.
 
-| 용도 | 위치 | 내용 |
-|---|---|---|
-| Android 전달 | [android_index/embeddinggemma_android_q4_v1](android_index/embeddinggemma_android_q4_v1/) | slim JSONL, ID 목록, little-endian Float32, manifest |
-| Python 검색 | [worry_quote_index/embeddinggemma_android_q4_v1](worry_quote_index/embeddinggemma_android_q4_v1/) | 전체 메타데이터, NumPy 벡터, ID 매핑, manifest |
-| 승인 연결의 기준 | [safe_quote_ids_by_worry.jsonl](quote_worry_candidates/worry_quote_top50_full/safe_quote_ids_by_worry.jsonl) | Worry별 Judge 승인 Quote ID |
-| 승인 판단 근거 | [worry_quote_top50_full](quote_worry_candidates/worry_quote_top50_full/) | 체크포인트, 승인 쌍, 진행/검토 자료 |
-
-Q4 인덱스 규모: Worry 11,972개, Quote 262개, 승인 연결 160,140개, 벡터 차원 768.
-승인 연결이 없는 Worry 675개는 Python 인덱스의 dropped_worries.jsonl에 기록되어 있습니다.
+| 용도 | 생성 위치 | 내용 |
+| --- | --- | --- |
+| Android 앱 | `android_index/embeddinggemma_android_q4_v1/` | 검색용 JSONL, ID 목록, Float32 벡터, 매니페스트 |
+| Python 검색 | `worry_quote_index/embeddinggemma_android_q4_v1/` | 전체 메타데이터, NumPy 벡터, ID와 행 번호 대응표 |
+| 승인 근거 | `quote_worry_candidates/worry_quote_top50_full/` | 평가 체크포인트, 승인된 고민·명언 쌍, 고민별 명언 목록 `safe_quote_ids_by_worry.jsonl` |
 
 ## Android에 전달할 파일
 
@@ -29,22 +23,13 @@ android_index/embeddinggemma_android_q4_v1/
   quote_case_embeddings.f32
 ```
 
-모델은 별도로 준비합니다. 이 번들에는 GGUF가 없습니다.
-manifest의 model_artifact.sha256으로 앱 GGUF와 동일한지 확인합니다.
-모델명: embeddinggemma-300m-Q4_0.gguf.
-JSONL의 embedding_row와 ID 파일은 벡터와 함께 관리합니다. 일부 파일만 다른 버전으로
-교체하지 않습니다. manifest에는 전달 파일 SHA-256이 기록돼 있습니다.
+모델 파일 `embeddinggemma-300m-Q4_0.gguf`는 별도로 준비합니다. 매니페스트의 `model_artifact.sha256`으로 앱의 모델과 대조할 수 있습니다. JSONL의 `embedding_row`, ID 목록, 벡터는 같은 버전을 사용합니다.
 
-## 검증 상태
+## Q4를 선택한 근거
 
-- 앱의 Q4 GGUF를 Ollama에 등록하여 corpus를 재임베딩했습니다.
-- [BF16/Q4 혼용 비교](../../data/experiments/embedding_compatibility/android_q4_vs_ollama_bf16.json):
-  기존 BF16 corpus와 Q4 query의 Top-50 겹침 0.46%, Top-5 겹침 12.4%.
-- [Q4 자체 재현 검사](../../data/experiments/embedding_compatibility/android_q4_self_check.json):
-  같은 Ollama Q4 실행끼리 100개 표본에서 Top-50/Top-5 일치.
-- Android native 실행과의 일치는 아직 검증하지 않았습니다.
-  `model-aligned-runtime-unverified`는 모델 파일 일치, 기기 런타임 미검증이라는 뜻입니다.
-  자체 재현율은 추천 정확도나 Android 호환성 통과율이 아닙니다.
+기존 BF16 인덱스를 Android용 Q4 질의 벡터로 검색했을 때 상위 고민 50개의 겹침은 0.46%, 상위 명언 5개의 겹침은 12.4%였습니다. 그래서 앱의 GGUF를 Ollama에 등록해 전체 인덱스를 다시 만들었습니다. 같은 Ollama Q4 환경에서 반복하자 표본 100개의 두 목록이 모두 일치했습니다.
+
+Android 네이티브 런타임과의 일치 여부는 별도 검증이 필요합니다. 매니페스트의 `model-aligned-runtime-unverified`는 같은 모델 파일을 사용했다는 뜻입니다. [임베딩 호환성 비교 코드](../../retrieve_emb/compare_embedding_runtimes.py)
 
 ## 재생성과 사용
 
@@ -55,23 +40,4 @@ python -X utf8 AI/retrieve_emb/build_embeddinggemma_index.py
 python -X utf8 AI/retrieve_emb/export_android_index.py
 ```
 
-최종 입력 테스트: `AI/retrieve/final_worry_quote_pipeline_test.ipynb`.
-새 커널에서 첫 셀부터 실행하면 현재 Q4 기본 인덱스를 사용합니다.
-모델 등록, 입력 프롬프트, 상세 실행 방법은 `AI/retrieve_emb/README.md`를 참고합니다.
-
-## 이전 결과와 실험
-
-- [archive/embeddinggemma_bf16_v1](archive/embeddinggemma_bf16_v1/): 이전 BF16 Python 인덱스,
-  Android 테스트 번들, 당시 실행 출력이 포함된 노트북. 현재 앱 Query와 혼용하지 않습니다.
-- `quote_worry_candidates/judged_top10`, `judged_top50_N500`: 이전 명언 중심 매칭 실험.
-- `quote_worry_candidates/worry_quote_top50_pilot100`: 전체 실행 전 pilot.
-- `quote_worry_candidates/worry_clusters_*`: 군집/마스킹 비교 실험.
-- `quote_worry_candidates/embeddings`: 후보 생성용 임베딩 캐시. 최종 Q4 앱 번들과 다릅니다.
-
-실험과 Judge의 원래 경로는 재현 스크립트가 사용하므로 유지합니다. 이 파일들은 앱에
-전달하지 않습니다. 승인 링크나 Judge 체크포인트를 지우면 결과 근거와 재개 정보가 사라집니다.
-
-정리 시 BF16 `.npy`가 다른 프로세스에 열려 있어 Python 원본 폴더
-`worry_quote_index/embeddinggemma_v1/`는 온전한 상태로 유지했습니다.
-archive의 python_index는 해시를 대조한 사본입니다. 사용 중인 커널을 종료한 후
-중복 원본을 제거할 수 있으며, 현재 기본 검색은 Q4 폴더를 사용합니다.
+모델 등록과 인덱스 생성 조건은 [임베딩 실험 안내](../../retrieve_emb/README.md)에 있습니다. 명언 중심 후보 실험(`judged_top10`, `judged_top50_N500`), 고민 100건 파일럿(`worry_quote_top50_pilot100`), 군집·마스킹 비교(`worry_clusters_*`)는 최종 번들을 만들기 전에 사용한 실험입니다. 이전 BF16 인덱스는 개발용 보관본 `archive/embeddinggemma_bf16_v1/`에서 구분해 관리합니다.

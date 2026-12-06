@@ -1,4 +1,3 @@
-# Trigger-centric future worry generation
+# 사건을 먼저 생성하는 후속 고민 실험
 
-기존 15 pair를 재사용해 DIRECT_TRIGGER와 DIVERSIFIED_TRIGGER를 비교한다.
-Trigger를 먼저 독립 평가하고 valid trigger에 대해서만 CURRENT WORRY C를 생성한다.
+같은 고민 쌍 15개를 사용해 두 사건 생성 조건(`DIRECT_TRIGGER`, `DIVERSIFIED_TRIGGER`)을 비교합니다. 먼저 사건 자체를 독립적으로 평가합니다. 그 평가를 통과한 사건만 다음 단계에 넘겨, 인물이 그 시점에 털어놓을 고민을 생성합니다.

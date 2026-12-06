@@ -1,21 +1,15 @@
-# Temporal grouping experiments
+# 두 고민의 시간적 연속성과 맥락 평가
 
-- `run_nemotron_fixed_persona_situations.py`: 고정 persona 10명 × 13 Situation corpus 준비
-- `run_dual_axis_analysis.py`: dual-axis pilot canonical CLI
-- `run_temporal_continuity.py`: Temporal Continuity branch 전용 CLI
-- `run_context_composability.py`: Context Composability branch 전용 CLI
-- `run_temporal_similarity_grouping.py`: embedding 공통 단계와 두 judge/graph 구현; 기존 CLI 호환 진입점
-- `temporal_judge_prompt.md`: pair judge production prompt
-- `temporal_judge_plan.md`: calibration 및 temporal grouping 실험 설계
-- `plan.md`: Temporal Continuity × Context Composability 통합 실험 계획
-- `analyze_dual_axis_annotations.ipynb`: 업로드한 human annotation과 두 Judge의 agreement/correlation 분석
+같은 페르소나의 두 고민에 대해 두 가지를 따로 묻습니다. 하나는 앞선 고민이 뒤의 고민으로 이어질 수 있는지이고, 다른 하나는 두 맥락을 한 상황에 함께 담을 수 있는지입니다.
 
-새 generate-and-filter Composition 실험은 인접한
-`context_composition_generation/` 디렉터리로 분리했다.
+| 단계 | 코드 |
+| --- | --- |
+| 페르소나 10명에 상황 13개씩 배정 | `run_nemotron_fixed_persona_situations.py` |
+| 임베딩, 후보 쌍 구성, 평가 결과를 그래프로 묶기 | `run_temporal_similarity_grouping.py` |
+| 두 평가 함께 실행 | `run_dual_axis_analysis.py` |
+| 한 기준만 평가 | `run_temporal_continuity.py`, `run_context_composability.py` |
 
-## Dual-axis pilot
-
-두 judge를 한 번에 실행한다.
+## 두 기준으로 평가하기
 
 ```bash
 python AI/data_pipeline/future_worry/temporal_grouping/run_dual_axis_analysis.py \
@@ -26,6 +20,4 @@ python AI/data_pipeline/future_worry/temporal_grouping/run_dual_axis_analysis.py
   --judge-model gemma4:26b --judge-confidence-min 0.0 --resume
 ```
 
-공유 산출물은 `pairwise_similarity.jsonl`과 embedding cache이고, judge 이후 결과는
-`temporal_*`과 `composition_*` 파일로 분리된다. `joint_pair_analysis.jsonl`은 분석용
-join이며 어느 한 축의 판정도 다른 축의 prompt 입력으로 사용하지 않는다.
+두 평가는 임베딩 캐시와 `pairwise_similarity.jsonl`을 공유하되, 상대 평가 결과를 프롬프트에 넣지 않습니다. 판정은 각각 `temporal_*`, `composition_*`에 저장하고, `joint_pair_analysis.jsonl`에서 같은 고민 쌍의 결과를 비교합니다. 두 맥락으로 새 고민을 만드는 과정은 [맥락 조합 실험](../context_composition_generation/README.md)에 있습니다.

@@ -1,16 +1,15 @@
-# React + Vite
+# 고민을 영수증으로 받는 웹 프로토타입
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+고민을 입력하면 프린터에서 위로 문구가 적힌 영수증이 나옵니다. 영수증을 끌어 옮기거나 노트에 모을 수 있습니다. 이 버전은 입력에 포함된 키워드로 분류를 고르고, 해당 분류의 문구 중 하나를 보여줍니다. 맞는 키워드가 없으면 기본 문구 목록을 사용합니다. [화면과 추천 로직](src/App.jsx) · [키워드와 문구](src/data/data.js)
 
-Currently, two official plugins are available:
+## 로컬 실행
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+저장소 루트에서 실행합니다.
 
-## React Compiler
+```sh
+cd Web/FE
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+배포용 파일은 `npm run build`로 만들고, `npm run preview`로 확인합니다. Android 앱에서 사용하는 임베딩 검색 과정은 [프로젝트 소개](../../README.md)에 있습니다.
